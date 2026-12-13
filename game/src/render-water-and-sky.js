@@ -357,6 +357,26 @@ export function drawScene(ctx, state) {
   drawPines(ctx, pal.hillNear, WATER_Y - 34, 4.3, 18, 1.05);
   drawWater(ctx, state, pal);
   drawShore(ctx, state, pal);
+  // Fireflies drift over the water once the light goes — the pier's namesake
+  // glow, echoed. Deterministic paths so screenshots stay honest.
+  if (state.time >= 2) {
+    for (let i = 0; i < 26; i++) {
+      const fx = 380 + hash(i * 23 + 1) * 840 + Math.sin(state.t * 0.6 + i * 2.1) * 26;
+      const fy = WATER_Y - 26 - hash(i * 23 + 2) * 130 + Math.cos(state.t * 0.83 + i * 1.7) * 14;
+      const pulse = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(state.t * 1.9 + i * 2.7), 2);
+      const g = ctx.createRadialGradient(fx, fy, 0, fx, fy, 13);
+      g.addColorStop(0, `rgba(255,232,150,${0.85 * pulse})`);
+      g.addColorStop(1, 'rgba(255,200,90,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `rgba(255,246,200,${pulse})`;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
   return pal;
 }
 
