@@ -301,26 +301,62 @@ export function drawLantern(ctx, x, y, state) {
     ctx.fillStyle = halo;
     ctx.fillRect(x - 80, y - 80, 160, 160);
   }
+  // A paper-and-wood lantern, drawn (never a glyph): cap, ribbed amber
+  // shade with a flame inside, and a base. No diagonal cross-frame — that
+  // read as a missing-glyph box at screenshot size.
   ctx.fillStyle = '#241a10';
-  roundRect(ctx, x - 13, y - 18, 26, 36, 6);
+  ctx.fillRect(x - 4, y - 25, 8, 5);                    // hanging knob
+  ctx.beginPath();                                       // top cap
+  ctx.moveTo(x - 15, y - 13);
+  ctx.lineTo(x - 9, y - 21);
+  ctx.lineTo(x + 9, y - 21);
+  ctx.lineTo(x + 15, y - 13);
+  ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = lit ? '#ffd98a' : '#c8d4da';
-  roundRect(ctx, x - 9, y - 13, 18, 26, 4);
+  const shade = ctx.createLinearGradient(x, y - 13, x, y + 15);
+  shade.addColorStop(0, lit ? '#ffe3a3' : '#d7e2e8');
+  shade.addColorStop(0.55, lit ? '#ffc46b' : '#b9c9d2');
+  shade.addColorStop(1, lit ? '#ff9e4a' : '#9fb4c0');
+  ctx.fillStyle = shade;
+  ctx.beginPath();                                       // bulging shade
+  ctx.moveTo(x - 12, y - 13);
+  ctx.quadraticCurveTo(x - 16, y + 1, x - 11, y + 15);
+  ctx.lineTo(x + 11, y + 15);
+  ctx.quadraticCurveTo(x + 16, y + 1, x + 12, y - 13);
+  ctx.closePath();
   ctx.fill();
   if (lit) {
-    ctx.fillStyle = '#fff3cf';
+    // Teardrop flame.
+    ctx.fillStyle = '#fff6d8';
     ctx.beginPath();
-    ctx.ellipse(x, y + 2, 4.5, 8 * flicker, 0, 0, Math.PI * 2);
+    ctx.moveTo(x, y - 8 * flicker);
+    ctx.quadraticCurveTo(x + 5, y + 2, x + 3.4, y + 8);
+    ctx.quadraticCurveTo(x, y + 11, x - 3.4, y + 8);
+    ctx.quadraticCurveTo(x - 5, y + 2, x, y - 8 * flicker);
+    ctx.fill();
+    ctx.fillStyle = '#ff8a3c';
+    ctx.beginPath();
+    ctx.ellipse(x, y + 6, 2.2, 3.6 * flicker, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.strokeStyle = '#241a10';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.moveTo(x - 9, y - 13);
-  ctx.lineTo(x + 9, y + 13);
-  ctx.moveTo(x + 9, y - 13);
-  ctx.lineTo(x - 9, y + 13);
-  ctx.stroke();
+  // Vertical ribs following the shade's bulge.
+  ctx.strokeStyle = 'rgba(90,50,16,0.55)';
+  ctx.lineWidth = 1.6;
+  for (const dx of [-7.5, 0, 7.5]) {
+    ctx.beginPath();
+    ctx.moveTo(x + dx * 0.82, y - 13);
+    ctx.quadraticCurveTo(x + dx * 1.22, y + 1, x + dx * 0.82, y + 15);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#241a10';
+  ctx.fillRect(x - 13, y - 14.5, 26, 3);                 // top band
+  ctx.beginPath();                                       // base
+  ctx.moveTo(x - 14, y + 15);
+  ctx.lineTo(x + 14, y + 15);
+  ctx.lineTo(x + 10, y + 21);
+  ctx.lineTo(x - 10, y + 21);
+  ctx.closePath();
+  ctx.fill();
 }
 
 function drawReeds(ctx, state, pal, count) {

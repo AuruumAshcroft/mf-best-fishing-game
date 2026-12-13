@@ -226,6 +226,106 @@ function drawFx() {
   ctx.globalAlpha = 1;
 }
 
+// ---------- drawn icons (no emoji glyphs: they tofu in headless Chrome) ----------
+function drawFishIcon(x, y, s = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.fillStyle = '#2e7fb8';                              // tail
+  ctx.beginPath();
+  ctx.moveTo(-9, 0);
+  ctx.lineTo(-19, -9);
+  ctx.lineTo(-17, 0);
+  ctx.lineTo(-19, 9);
+  ctx.closePath();
+  ctx.fill();
+  const body = ctx.createLinearGradient(0, -9, 0, 9);    // body
+  body.addColorStop(0, '#6fd3f7');
+  body.addColorStop(1, '#2e8fc4');
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.moveTo(-11, 0);
+  ctx.quadraticCurveTo(-2, -10, 9, -7);
+  ctx.quadraticCurveTo(18, -3, 19, 0);
+  ctx.quadraticCurveTo(18, 3, 9, 7);
+  ctx.quadraticCurveTo(-2, 10, -11, 0);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';                // belly shine
+  ctx.beginPath();
+  ctx.ellipse(4, 4, 9, 3.2, -0.15, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#1c5f8a';                              // fin
+  ctx.beginPath();
+  ctx.moveTo(-1, -6);
+  ctx.quadraticCurveTo(3, -13, 8, -7);
+  ctx.quadraticCurveTo(3, -4, -1, -6);
+  ctx.fill();
+  ctx.fillStyle = '#10222e';                              // eye
+  ctx.beginPath();
+  ctx.arc(12, -2, 2.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(12.7, -2.7, 0.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawCoinIcon(x, y, r = 12) {
+  ctx.fillStyle = '#ffd23c';
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f0a832';
+  ctx.beginPath(); ctx.arc(x, y, r * 0.72, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#b8860b';
+  ctx.lineWidth = Math.max(1.4, r * 0.14);
+  ctx.beginPath(); ctx.arc(x, y, r * 0.72, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.beginPath();
+  ctx.ellipse(x - r * 0.36, y - r * 0.42, r * 0.3, r * 0.16, -0.7, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawCheckIcon(x, y, color = '#7ee787', s = 1) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3 * s;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x - 7 * s, y);
+  ctx.lineTo(x - 2 * s, y + 5 * s);
+  ctx.lineTo(x + 8 * s, y - 6 * s);
+  ctx.stroke();
+}
+
+function drawTrophyIcon(x, y, s = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.fillStyle = '#ffd23c';
+  ctx.beginPath();                                        // cup
+  ctx.moveTo(-10, -13);
+  ctx.lineTo(10, -13);
+  ctx.quadraticCurveTo(10, 2, 0, 4);
+  ctx.quadraticCurveTo(-10, 2, -10, -13);
+  ctx.fill();
+  ctx.strokeStyle = '#f0a832';                            // handles
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(-12, -8, 5, Math.PI * 0.4, Math.PI * 1.5);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(12, -8, 5, Math.PI * 1.5, Math.PI * 0.6);
+  ctx.stroke();
+  ctx.fillStyle = '#f0a832';                              // stem + base
+  ctx.fillRect(-2.5, 4, 5, 6);
+  ctx.fillRect(-8, 10, 16, 4);
+  ctx.fillStyle = 'rgba(255,255,255,0.65)';                // shine
+  ctx.beginPath();
+  ctx.ellipse(-4.5, -7, 2.4, 5, 0.25, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 // ---------- HUD ----------
 function drawHud() {
   // Top bar: title, spot/time, coins, catches. Never over the water play.
@@ -243,7 +343,8 @@ function drawHud() {
   ctx.fillStyle = '#b8860b';
   ctx.beginPath(); ctx.arc(972, 43, 10.5, 0, Math.PI * 2); ctx.fill();
   text(ctx, `${state.coins}`, 996, 43, 30, '#ffd98a');
-  text(ctx, `🐟 ${state.day.catches} caught`, 1092, 43, 24, '#ffffff');
+  drawFishIcon(1110, 43, 1);
+  text(ctx, `${state.day.catches} caught`, 1136, 43, 24, '#ffffff');
   // Spot tabs.
   SPOTS.forEach((s, i) => {
     const x = 14 + i * 196;
@@ -461,7 +562,8 @@ function drawCatchCard() {
   }
   if (state.won) {
     panel(ctx, W / 2 - 330, 92, 660, 52, 14);
-    text(ctx, '🏆 PERFECT DAY — every goal complete! Keep fishing.', W / 2, 119, 24, '#ffd98a', 'center');
+    drawTrophyIcon(W / 2 - 318, 119, 1.15);
+    text(ctx, 'PERFECT DAY — every goal complete! Keep fishing.', W / 2 + 14, 119, 24, '#ffd98a', 'center');
   }
 }
 
@@ -504,14 +606,22 @@ function drawLogShop() {
   const sy = 528;
   panel(ctx, 64, sy, 768, 128, 14);
   text(ctx, 'WHAT THE DAY WAS WORTH', 88, sy + 30, 21, '#ffd98a');
-  text(ctx, `🐟 ${state.day.catches} fish landed`, 88, sy + 68, 24, '#ffffff');
-  text(ctx, `🪙 ${state.day.coins} coins earned today`, 360, sy + 68, 24, '#ffd98a');
+  drawFishIcon(106, sy + 68, 1.05);
+  text(ctx, `${state.day.catches} fish landed`, 134, sy + 68, 24, '#ffffff');
+  drawCoinIcon(378, sy + 68, 13);
+  text(ctx, `${state.day.coins} coins earned today`, 400, sy + 68, 24, '#ffd98a');
   text(ctx, state.day.best ? `Best: ${state.day.best.name} ${state.day.best.kg.toFixed(1)} kg` : 'Best: —', 88, sy + 104, 20, '#bcd9ea', 'left', 700);
   GOALS.forEach((g, i) => {
     const done = g.read(state) >= g.target;
     const gx = 470 + (i % 2) * 190;
     const gy = sy + 96 + Math.floor(i / 2) * 26;
-    text(ctx, `${done ? '✓' : '○'} ${g.label}`, gx, gy, 15.5, done ? '#7ee787' : '#bcd9ea', 'left', 700);
+    if (done) drawCheckIcon(gx + 8, gy, '#7ee787', 0.85);
+    else {
+      ctx.strokeStyle = '#8fb4c9';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(gx + 8, gy, 6, 0, Math.PI * 2); ctx.stroke();
+    }
+    text(ctx, g.label, gx + 22, gy, 15.5, done ? '#7ee787' : '#bcd9ea', 'left', 700);
   });
   // Shop column.
   const sx = 856;
@@ -541,10 +651,12 @@ function drawLogShop() {
       roundRect(ctx, sx + 196, y + 92, 142, 30, 9);
       ctx.fillStyle = afford ? '#3fae5a' : 'rgba(120,130,140,0.6)';
       ctx.fill();
-      text(ctx, `BUY  ${price} 🪙`, sx + 267, y + 108, 17, '#ffffff', 'center');
+      text(ctx, `BUY  ${price}`, sx + 256, y + 108, 17, '#ffffff', 'center');
+      drawCoinIcon(sx + 310, y + 108, 10);
       text(ctx, `next: ${track.names[tier + 1]}`, sx + 18, y + 108, 15.5, '#8fb4c9', 'left', 600);
     } else {
-      text(ctx, 'BEST IN CLASS ✓', sx + 18, y + 108, 17, '#7ee787');
+      text(ctx, 'BEST IN CLASS', sx + 18, y + 108, 17, '#7ee787');
+      drawCheckIcon(sx + 168, y + 108, '#7ee787', 1);
     }
   });
   panel(ctx, sx, 540, 356, 116, 14);
